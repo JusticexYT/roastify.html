@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roastify Pro • Creative Curse Generator</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1a0033, #330066);
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+    }
+    h1 { margin: 20px 0; font-size: 2.8em; }
+    .container {
+      max-width: 950px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.1);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    input, textarea, select, button {
+      padding: 12px;
+      margin: 10px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1.1em;
+    }
+    input, textarea, select { width: 80%; background: #fff; color: #000; }
+    textarea { height: 110px; resize: vertical; }
+    button {
+      background: #ff00aa;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      padding: 12px 25px;
+      transition: 0.3s;
+    }
+    button:hover { background: #ff44cc; transform: scale(1.05); }
+
+    .style-btn { background: #6600cc; margin: 5px; padding: 10px 16px; font-size: 0.95em; }
+    .style-btn.active { background: #ff00aa; }
+    .style-btn.nuclear { background: #ff2200; color: white; }
+
+    #output {
+      margin-top: 30px;
+      padding: 25px;
+      background: rgba(0,0,0,0.4);
+      border-radius: 15px;
+      min-height: 160px;
+      font-size: 1.35em;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .tab { display: inline-block; padding: 12px 25px; margin: 10px 5px; background: #6600cc; border-radius: 10px; cursor: pointer; }
+    .tab.active { background: #ff00aa; }
+
+    .controls { margin: 15px 0; }
+    .share-btns button { background: #00cc66; margin: 5px; }
+    .share-btns button.twitter { background: #1da1f2; }
+    .share-btns button.email { background: #ff9900; }
+
+    .history, .favorites { 
+      margin-top: 25px; 
+      text-align: left; 
+      max-height: 220px; 
+      overflow-y: auto; 
+      padding: 10px; 
+      background: rgba(0,0,0,0.3); 
+      border-radius: 10px; 
+    }
+    .fav-btn { background: #ffd700; color: black; font-size: 0.9em; padding: 6px 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔥 Roastify Pro</h1>
+    <p>Curse creatively • Stay employed</p>
+
+    <div>
+      <span class="tab active" onclick="switchTab(0)">Classic Roast</span>
+      <span class="tab" onclick="switchTab(1)">Raw → Corporate Safe</span>
+    </div>
+
+    <!-- Classic Roast Tab -->
+    <div id="tab0">
+      <input type="text" id="target" placeholder="Who are we roasting? (e.g. Karen from accounting)">
+
+      <div class="controls">
+        <select id="lengthSelect">
+          <option value="short">Short</option>
+          <option value="medium" selected>Medium</option>
+          <option value="long">Long</option>
+        </select>
+      </div>
+
+      <div>
+        <button class="style-btn active" data-style="savage">Savage</button>
+        <button class="style-btn" data-style="nuclear">Nuclear 🔥</button>
+        <button class="style-btn" data-style="southern">Southern Grandma</button>
+        <button class="style-btn" data-style="anime">Anime Villain</button>
+        <button class="style-btn" data-style="genz">Gen Z</button>
+        <button class="style-btn" data-style="toxic">Toxic Ex 💔</button>
+        <button class="style-btn" data-style="boomer">Boomer</button>
+        <button class="style-btn" data-style="karen">Karen Energy</button>
+        <button class="style-btn" data-style="rap">Rap Battle</button>
+        <button class="style-btn" data-style="corporate">Corporate</button>
+        <button class="style-btn" data-style="shakespeare">Shakespearean</button>
+        <button class="style-btn" data-style="british">British</button>
+      </div>
+
+      <button onclick="generateRoast()">Generate Roast 🔥</button>
+      <button onclick="surpriseMe()" style="background:#00ccff;">🎲 Surprise Me</button>
+    </div>
+
+    <!-- Raw → Corporate Safe Tab -->
+    <div id="tab1" style="display:none;">
+      <textarea id="rawInput" placeholder="Paste your raw angry message here..."></textarea>
+      
+      <div class="slider-container" style="margin:20px auto; width:80%;">
+        <label>Tone Intensity: <span id="toneValue">Balanced</span></label>
+        <input type="range" id="toneSlider" min="1" max="4" value="2" oninput="updateToneLabel()">
+        <div style="display:flex;justify-content:space-between;font-size:0.9em;margin-top:5px;">
+          <span>Mild</span><span>Balanced</span><span>Sharp</span><span>Nuclear</span>
+        </div>
+      </div>
+
+      <button onclick="professionalize()">✨ Convert to Professional Corporate Feedback</button>
+    </div>
+
+    <div id="output">Your roast will appear here...</div>
+
+    <div class="share-btns">
+      <button onclick="copyRoast()">📋 Copy</button>
+      <button onclick="shareWhatsApp()">💬 WhatsApp</button>
+      <button onclick="shareTwitter()" class="twitter">𝕏 Twitter</button>
+      <button onclick="shareEmail()" class="email">✉️ Email</button>
+    </div>
+
+    <button onclick="addToFavorites()" class="fav-btn">⭐ Save to Favorites</button>
+
+    <div class="favorites" id="favorites">
+      <strong>Favorites:</strong><br><span id="favList">No favorites yet</span>
+    </div>
+
+    <div class="history" id="history">
+      <strong>Recent Roasts:</strong><br><span id="historyList">Nothing yet</span>
+    </div>
+
+    <button onclick="clearAll()" style="margin-top:15px; background:#666;">Clear History & Favorites</button>
+  </div>
+
+  <script>
+    let history = [];
+    let favorites = [];
+
+    const templates = {
+      savage: ["{name}, you're the human equivalent of a participation trophy.", "{name} has more issues than Vogue."],
+      nuclear: ["{name}, you're not just a disappointment — you're the reason birth control exists.", "If {name} was any dumber, we'd have to water them twice a week."],
+      southern: ["Bless your heart {name}, you absolute mess.", "Well butter my biscuit, {name} ain't got the sense God gave a goose."],
+      anime: ["{name}, your power level is pathetic! Begone, insignificant insect!"],
+      genz: ["{name} is straight up mid af fr fr.", "{name} got negative aura, no rizz, just vibes in the toilet."],
+      toxic: ["{name}, I hope your new person knows they're dating recycled trash.", "You weren't even a lesson, you were a waste of my time."],
+      boomer: ["Back in my day we didn't raise soft little {name}s like you.", "{name}, pull yourself up by the bootstraps and stop being useless!"],
+      karen: ["I need to speak to the manager of your entire bloodline, {name}.", "This is unacceptable, {name}. I want to speak to your mother right now!"],
+      rap: ["Yo {name}, your whole life is a flop, get off the stage and never come back!", "You talk big but your skills are mid, sit down before you get roasted like this kid."],
+      corporate: ["{name}, after careful review your contributions are... suboptimal."],
+      shakespeare: ["Thou art a boil, a plague sore, {name}!"],
+      british: ["{name}, you're rather disappointing, aren't you?"]
+    };
+
+    const adjectives = ["blithering", "addle-brained", "withered", "cowardly"];
+    const nouns = ["cabbage", "toad", "clotpole", "maggot"];
+
+    function getRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function generateRoast() {
+      const name = document.getElementById("target").value.trim() || "colleague";
+      const style = document.querySelector(".style-btn.active").dataset.style;
+      const length = document.getElementById("lengthSelect").value;
+
+      let roast = getRandom(templates[style] || templates.savage);
+      roast = roast.replace("{name}", name);
+
+      if (style === "shakespeare") {
+        roast = roast.replace("{adjective}", getRandom(adjectives)).replace("{noun}", getRandom(nouns));
+      }
+
+      if (length === "medium") roast += " Seriously, do better.";
+      if (length === "long") roast += " At this point, it's almost impressive how consistently disappointing you manage to be.";
+
+      showOutput(roast);
+      addToHistory(roast);
+    }
+
+    function surpriseMe() {
+      const styles = Object.keys(templates);
+      const randomStyle = styles[Math.floor(Math.random() * styles.length)];
+      document.querySelectorAll(".style-btn").forEach(b => b.classList.remove("active"));
+      const btn = Array.from(document.querySelectorAll(".style-btn")).find(b => b.dataset.style === randomStyle);
+      if (btn) btn.classList.add("active");
+      generateRoast();
+    }
+
+    function showOutput(text) {
+      document.getElementById("output").innerHTML = `<strong>${text}</strong>`;
+    }
+
+    function addToHistory(roast) {
+      history.unshift(roast);
+      if (history.length > 10) history.pop();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      document.getElementById("historyList").innerHTML = history.map(r => `• ${r}`).join("<br>");
+    }
+
+    function addToFavorites() {
+      const text = document.getElementById("output").innerText.trim();
+      if (text && !favorites.includes(text)) {
+        favorites.unshift(text);
+        if (favorites.length > 8) favorites.pop();
+        renderFavorites();
+      }
+    }
+
+    function renderFavorites() {
+      document.getElementById("favList").innerHTML = favorites.length ? 
+        favorites.map(r => `⭐ ${r}`).join("<br>") : "No favorites yet";
+    }
+
+    const corporateTones = {
+      1: ["I wanted to gently highlight that there appear to be some opportunities for improvement."],
+      2: ["I’m struggling to understand the approach taken here. Several decisions and actions don’t reflect the level of judgment I would expect in this situation. Moving forward, I would strongly encourage a more thoughtful and thorough approach to avoid repeated issues."],
+      3: ["I must note that the approach taken demonstrates a concerning lack of attention to detail and strategic thinking."],
+      4: ["The current level of performance is unacceptable and reflects a fundamental misalignment with the standards required for this role."]
+    };
+
+    function updateToneLabel() {
+      const labels = ["Mild", "Balanced", "Sharp", "Nuclear"];
+      document.getElementById("toneValue").textContent = labels[document.getElementById("toneSlider").value - 1];
+    }
+
+    function professionalize() {
+      const raw = document.getElementById("rawInput").value.trim();
+      if (!raw) return alert("Please enter a raw message first.");
+      const toneLevel = parseInt(document.getElementById("toneSlider").value);
+      let feedback = getRandom(corporateTones[toneLevel]);
+      showOutput(feedback);
+      addToHistory(feedback);
+    }
+
+    function copyRoast() {
+      const text = document.getElementById("output").innerText;
+      if (text) navigator.clipboard.writeText(text).then(() => alert("✅ Copied!"));
+    }
+
+    function shareWhatsApp() {
+      const text = encodeURIComponent(document.getElementById("output").innerText);
+      window.open(`https://wa.me/?text=${text}`, "_blank");
+    }
+
+    function shareTwitter() {
+      const text = encodeURIComponent(document.getElementById("output").innerText);
+      window.open(`https://twitter.com/intent/tweet?text=${text}`, "_blank");
+    }
+
+    function shareEmail() {
+      const text = encodeURIComponent(document.getElementById("output").innerText);
+      window.location.href = `mailto:?subject=Roast&body=${text}`;
+    }
+
+    function clearAll() {
+      if (confirm("Clear all history and favorites?")) {
+        history = [];
+        favorites = [];
+        renderHistory();
+        renderFavorites();
+      }
+    }
+
+    function switchTab(n) {
+      document.getElementById("tab0").style.display = n === 0 ? "block" : "none";
+      document.getElementById("tab1").style.display = n === 1 ? "block" : "none";
+      document.querySelectorAll(".tab").forEach((t, i) => t.classList.toggle("active", i === n));
+    }
+
+    document.querySelectorAll(".style-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".style-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    renderFavorites();
+    renderHistory();
+
+    document.getElementById("target").addEventListener("keypress", e => { 
+      if (e.key === "Enter") generateRoast(); 
+    });
+  </script>
+</body>
+</html>
